@@ -1,0 +1,768 @@
+# the-shape-of-wonder
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0b">
+<title>THE HIDDEN PATTERN</title>
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --gold: #b99b65;
+  --light: #e0c58e;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center,#202020,#08090b 75%);
+  color: #d8c9a7;
+  font-family: Georgia,serif;
+  text-align: center;
+  transition: background .5s, box-shadow .5s;
+}
+
+body.red {
+  background: radial-gradient(ellipse,#641d20,#08090b 75%);
+  box-shadow: inset 0 0 100px #d3292944;
+}
+
+body.green {
+  background: radial-gradient(ellipse,#174b36,#08090b 75%);
+  box-shadow: inset 0 0 100px #35bd7144;
+}
+
+button {
+  background: #151515;
+  border: 1px solid #75603b;
+  color: var(--light);
+  padding: 13px 20px;
+  font-family: Georgia,serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #403522;
+  box-shadow: 0 0 18px #b99b6544;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+}
+
+#music {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  font-size: 10px;
+  padding: 10px;
+}
+
+header { padding: 60px 10px 15px; }
+
+h1 {
+  font-size: clamp(27px,6vw,48px);
+  letter-spacing: clamp(4px,1.2vw,10px);
+  font-weight: normal;
+  color: #d1bd91;
+  text-shadow: 0 0 25px #b99b6544;
+  animation: appear 2s ease;
+}
+
+.subtitle {
+  color: #81765e;
+  letter-spacing: 4px;
+  font-size: 10px;
+}
+
+#game { padding: 15px 12px 35px; }
+
+#info {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin: 17px;
+}
+
+#status {
+  min-height: 28px;
+  color: #b3a27c;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 12px;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 7px;
+  width: min(90vw,490px);
+  aspect-ratio: 1;
+  margin: 20px auto 25px;
+}
+
+.cell {
+  min-width: 0;
+  position: relative;
+  border: 1px solid #393832;
+  border-radius: 3px;
+  background: #101214;
+  cursor: pointer;
+  box-shadow: inset 0 0 12px #000;
+  transition: .2s;
+  padding: 0;
+}
+
+.cell:hover {
+  border-color: #8a7955;
+  background: #20201d;
+}
+
+.cell.filled {
+  background: linear-gradient(145deg,#c1a36b,#65502f);
+  border-color: #d1b477;
+  box-shadow: 0 0 12px #a4874a55,inset 0 0 12px #f2d79b44;
+}
+
+.cell.selected {
+  transform: scale(.91);
+  border: 2px solid #fff0bc;
+  box-shadow: 0 0 23px #e6c77c;
+  z-index: 2;
+}
+
+.cell.revealed {
+  border: 2px solid #e5c66c;
+  box-shadow: 0 0 16px #eacb6677;
+}
+
+.cell.revealed::after {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffe9a1;
+  font-size: clamp(12px,3vw,22px);
+  text-shadow: 0 0 12px gold;
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.instructions {
+  max-width: 390px;
+  margin: 18px auto;
+  color: #77705f;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+footer {
+  color: #514b3e;
+  font-size: 10px;
+  letter-spacing: 4px;
+  padding: 20px;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: rgba(5,6,7,.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 25px 20px;
+  overflow-y: auto;
+}
+
+#overlay h2 {
+  font-weight: normal;
+  font-size: clamp(25px,6vw,43px);
+  letter-spacing: 7px;
+  color: #d3bd8d;
+  text-shadow: 0 0 22px #b99b6566;
+  animation: appear 2s ease;
+}
+
+#overlay p {
+  max-width: 430px;
+  color: #9b9078;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.overlay-small {
+  color: #73684f !important;
+  font-size: 10px !important;
+  letter-spacing: 4px;
+}
+
+.overlay-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hidden { display: none !important; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:500px) {
+  header { padding-top: 65px; }
+  #grid { width: 93vw; gap: 4px; }
+  button { padding: 12px 15px; }
+  .instructions { padding: 0 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<button id="music" onclick="toggleMusic()">♫ MUSIC: OFF</button>
+
+<header>
+  <h1>THE HIDDEN PATTERN</h1>
+  <div class="subtitle">SOME SECRETS ARE BETTER LEFT UNKNOWN</div>
+</header>
+
+<main id="game">
+  <div id="info">LEVEL 01 | 6 × 6</div>
+  <div id="status">THE PATTERN IS WAITING...</div>
+  <div id="grid"></div>
+
+  <div class="actions">
+    <button onclick="submitPattern()">SUBMIT PATTERN</button>
+    <button onclick="clearSelection()">DESELECT</button>
+  </div>
+
+  <p class="instructions">
+    Select a golden square, then select an empty square to move it.
+    Arrange the squares to discover the hidden pattern.
+    Every secret revealed brings you closer to the truth.
+  </p>
+</main>
+
+<footer>THE SOCIETY OF THE UNKNOWN</footer>
+
+<div id="overlay">
+  <div class="overlay-small">AN EXPERIMENT IN THE UNKNOWN</div>
+  <h2>THE HIDDEN PATTERN</h2>
+  <p>
+    Somewhere within this grid lies a shape you have never seen.
+    Rearrange the squares. Discover the pattern.
+    But be careful what you reveal.
+  </p>
+  <p class="overlay-small">THEY ARE WATCHING.</p>
+  <div class="overlay-buttons">
+    <button onclick="startGame()">ENTER THE ROOM</button>
+  </div>
+  <p id="savedMessage" class="overlay-small"></p>
+</div>
+
+<script>
+// ========================================
+// SAVED PROGRESS
+// ========================================
+
+let level = 1;
+let unlockedLevel = 1;
+
+try {
+  unlockedLevel = Math.max(
+    1,
+    Math.min(100,
+      Number(localStorage.getItem("hiddenPatternLevel")) || 1
+    )
+  );
+} catch(e) {}
+
+document.getElementById("savedMessage").textContent =
+  unlockedLevel > 1
+    ? "YOUR PREVIOUS PROGRESS HAS BEEN REMEMBERED."
+    : "YOUR JOURNEY IS ABOUT TO BEGIN.";
+
+// ========================================
+// GAME VARIABLES
+// ========================================
+
+let size = 6;
+let target = [];
+let blocks = [];
+let revealed = [];
+let failures = 0;
+let selected = null;
+let playing = false;
+let revealTimer = null;
+
+// ========================================
+// GENERATE SECRET SHAPE
+// ========================================
+
+function makeShape() {
+  let count = size === 6
+    ? 7 + level
+    : Math.min(20,10 + level - 3);
+
+  let shape = new Set();
+  shape.add(Math.floor(Math.random() * size * size));
+
+  while(shape.size < count) {
+    let cells = [...shape];
+    let current = cells[Math.floor(Math.random()*cells.length)];
+
+    let r = Math.floor(current/size);
+    let c = current%size;
+
+    let neighbors = [];
+
+    if(r>0) neighbors.push(current-size);
+    if(r<size-1) neighbors.push(current+size);
+    if(c>0) neighbors.push(current-1);
+    if(c<size-1) neighbors.push(current+1);
+
+    shape.add(neighbors[Math.floor(Math.random()*neighbors.length)]);
+  }
+
+  return [...shape];
+}
+
+// ========================================
+// START LEVEL
+// ========================================
+
+function startGame(requestedLevel) {
+  if(revealTimer) clearTimeout(revealTimer);
+
+  level = typeof requestedLevel === "number"
+    ? Math.max(1,Math.min(requestedLevel,unlockedLevel))
+    : unlockedLevel;
+
+  size = level <= 3 ? 6 : 8;
+
+  target = makeShape();
+  revealed = [];
+  failures = 0;
+  selected = null;
+  blocks = [];
+
+  while(blocks.length < target.length) {
+    let n = Math.floor(Math.random()*size*size);
+    if(!blocks.includes(n)) blocks.push(n);
+  }
+
+  if(target.every(x=>blocks.includes(x))) {
+    [blocks[0],blocks[1]] = [blocks[1],blocks[0]];
+  }
+
+  playing = true;
+
+  document.body.classList.remove("red","green");
+  document.getElementById("overlay").classList.add("hidden");
+
+  setStatus("FIND THE SHAPE. TRUST NOTHING.");
+  render();
+}
+
+// ========================================
+// DRAW GRID
+// ========================================
+
+function render() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  grid.style.gridTemplateColumns = `repeat(${size},1fr)`;
+
+  document.getElementById("info").textContent =
+    `LEVEL ${String(level).padStart(2,"0")} | ${size} × ${size}`;
+
+  for(let i=0;i<size*size;i++) {
+    let cell = document.createElement("button");
+
+    cell.className = "cell";
+    cell.setAttribute("aria-label",
+      blocks.includes(i) ? "Occupied square" : "Empty square"
+    );
+
+    if(blocks.includes(i)) cell.classList.add("filled");
+    if(selected===i) cell.classList.add("selected");
+    if(revealed.includes(i)) cell.classList.add("revealed");
+
+    cell.addEventListener("click",()=>moveBlock(i));
+
+    grid.appendChild(cell);
+  }
+}
+
+// ========================================
+// MOVE SQUARES
+// ========================================
+
+function moveBlock(i) {
+  if(!playing) return;
+
+  if(blocks.includes(i)) {
+    selected = selected===i ? null : i;
+    render();
+    return;
+  }
+
+  if(selected!==null) {
+    blocks = blocks.filter(x=>x!==selected);
+    blocks.push(i);
+    selected = null;
+    render();
+  }
+}
+
+function clearSelection() {
+  selected = null;
+  render();
+}
+
+// ========================================
+// SCREEN EFFECTS
+// ========================================
+
+function setStatus(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function flash(color) {
+  document.body.classList.remove("red","green");
+  void document.body.offsetWidth;
+  document.body.classList.add(color);
+
+  setTimeout(()=>{
+    document.body.classList.remove(color);
+  },750);
+}
+
+// ========================================
+// SUBMIT PATTERN
+// ========================================
+
+function submitPattern() {
+  if(!playing) return;
+
+  const correct =
+    blocks.length===target.length &&
+    target.every(x=>blocks.includes(x));
+
+  if(correct) {
+    victory();
+    return;
+  }
+
+  failures++;
+  flash("red");
+  setStatus("WRONG. THE ROOM REMEMBERS.");
+
+  if(failures%6===0) {
+    let remaining = target.filter(x=>!revealed.includes(x));
+
+    if(remaining.length) {
+      let clue = remaining[
+        Math.floor(Math.random()*remaining.length)
+      ];
+
+      revealed.push(clue);
+      setStatus("ANOTHER PIECE OF THE SECRET...");
+      render();
+    }
+
+    if(revealed.length===target.length) {
+      revealTimer = setTimeout(defeat,500);
+    }
+  }
+}
+
+// ========================================
+// VICTORY
+// ========================================
+
+function victory() {
+  playing = false;
+  selected = null;
+
+  flash("green");
+  setStatus("THE PATTERN HAS BEEN FOUND.");
+
+  unlockedLevel = Math.max(unlockedLevel,level+1);
+
+  try {
+    localStorage.setItem("hiddenPatternLevel",unlockedLevel);
+  } catch(e) {}
+
+  setTimeout(()=>{
+    document.getElementById("overlay").innerHTML = `
+      <div class="overlay-small">THE TRUTH HAS BEEN UNCOVERED</div>
+      <h2 style="color:#9bd2a8">PATTERN DISCOVERED</h2>
+      <p>You have uncovered the truth. But there is always another secret.</p>
+      <p class="overlay-small">LEVEL ${String(level).padStart(2,"0")} COMPLETE</p>
+      <div class="overlay-buttons">
+        <button onclick="startGame(${level+1})">CONTINUE</button>
+      </div>
+    `;
+
+    document.getElementById("overlay").classList.remove("hidden");
+  },850);
+}
+
+// ========================================
+// DEFEAT
+// ========================================
+
+function defeat() {
+  playing = false;
+  selected = null;
+
+  document.getElementById("overlay").innerHTML = `
+    <div class="overlay-small">THE SOCIETY HAS SPOKEN</div>
+    <h2 style="color:#bd6969">THE SECRET IS EXPOSED</h2>
+    <p>You have revealed the entire pattern. There are no more clues to discover.</p>
+    <p class="overlay-small">SOME SECRETS WERE NEVER MEANT TO BE FOUND.</p>
+    <div class="overlay-buttons">
+      <button onclick="restartGame()">BEGIN AGAIN</button>
+    </div>
+  `;
+
+  document.getElementById("overlay").classList.remove("hidden");
+}
+
+function restartGame() {
+  document.body.classList.remove("red","green");
+  startGame(1);
+}
+
+// ========================================
+// SLOW, DARK, MELLOW NOIR JAZZ
+// ========================================
+
+let audio = null;
+let master = null;
+let musicOn = false;
+let musicTimer = null;
+let beat = 0;
+
+function initializeAudio() {
+  if(audio) return;
+
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+
+  master = audio.createGain();
+  master.gain.value = 0;
+  master.connect(audio.destination);
+}
+
+function toggleMusic() {
+  initializeAudio();
+
+  if(audio.state==="suspended") audio.resume();
+
+  musicOn = !musicOn;
+
+  document.getElementById("music").textContent =
+    musicOn ? "♫ MUSIC: ON" : "♫ MUSIC: OFF";
+
+  let now = audio.currentTime;
+
+  master.gain.cancelScheduledValues(now);
+  master.gain.setTargetAtTime(musicOn?0.65:0,now,0.9);
+
+  if(musicOn) {
+    beat = 0;
+    playNoirJazz();
+    musicTimer = setInterval(playNoirJazz,1100);
+  } else {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+function jazzNote(freq,duration,volume,type,delay=0) {
+  if(!musicOn||!audio) return;
+
+  let osc = audio.createOscillator();
+  let gain = audio.createGain();
+  let filter = audio.createBiquadFilter();
+
+  osc.type = type||"triangle";
+  osc.frequency.value = freq;
+
+  filter.type = "lowpass";
+  filter.frequency.value = 1500;
+
+  let start = audio.currentTime+delay;
+
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.linearRampToValueAtTime(volume,start+0.18);
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,start+duration
+  );
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+
+  osc.start(start);
+  osc.stop(start+duration+0.1);
+}
+
+function jazzBrush() {
+  if(!musicOn||!audio) return;
+
+  let noise = audio.createBufferSource();
+  let buffer = audio.createBuffer(
+    1,audio.sampleRate*.22,audio.sampleRate
+  );
+
+  let data = buffer.getChannelData(0);
+
+  for(let i=0;i<data.length;i++) {
+    data[i]=(Math.random()*2-1)*.12;
+  }
+
+  noise.buffer=buffer;
+
+  let filter=audio.createBiquadFilter();
+  filter.type="lowpass";
+  filter.frequency.value=1500;
+
+  let gain=audio.createGain();
+  gain.gain.setValueAtTime(.0001,audio.currentTime);
+  gain.gain.linearRampToValueAtTime(.014,audio.currentTime+.04);
+  gain.gain.exponentialRampToValueAtTime(
+    .0001,audio.currentTime+.22
+  );
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  noise.start();
+}
+function makeShape() {
+  let count = size === 6
+    ? 7 + level
+    : Math.min(20, 10 + level - 3);
+
+  let shape = new Set();
+
+  // Start in the exact center of the grid.
+  let centerRow = Math.floor(size / 2);
+  let centerCol = Math.floor(size / 2);
+
+  // For even-sized grids, randomly choose one of
+  // the four central squares.
+  if (size % 2 === 0) {
+    centerRow = size / 2 - 1 + Math.floor(Math.random() * 2);
+    centerCol = size / 2 - 1 + Math.floor(Math.random() * 2);
+  }
+
+  let center = centerRow * size + centerCol;
+  shape.add(center);
+
+  // Grow the shape outward from the center.
+  while (shape.size < count) {
+    let cells = [...shape];
+    let current = cells[Math.floor(Math.random() * cells.length)];
+
+    let r = Math.floor(current / size);
+    let c = current % size;
+
+    let neighbors = [];
+
+    if (r > 0) neighbors.push(current - size);
+    if (r < size - 1) neighbors.push(current + size);
+    if (c > 0) neighbors.push(current - 1);
+    if (c < size - 1) neighbors.push(current + 1);
+
+    // Prefer squares closer to the center.
+    neighbors = neighbors.filter(n => {
+      let nr = Math.floor(n / size);
+      let nc = n % size;
+
+      return Math.abs(nr - centerRow) <= 2 &&
+             Math.abs(nc - centerCol) <= 2;
+    });
+
+    if (neighbors.length === 0) continue;
+
+    let next = neighbors[
+      Math.floor(Math.random() * neighbors.length)
+    ];
+
+    shape.add(next);
+  }
+
+  return [...shape];
+}
+
+
+function playNoirJazz() {
+  if(!musicOn) return;
+
+  // Warm, low bass
+  const bass=[65.41,73.42,82.41,73.42];
+
+  jazzNote(bass[beat%4],1.5,.085,"triangle");
+
+  // Relaxed minor jazz chords
+  const chords=[
+    [130.81,164.81,196,233.08],
+    [146.83,174.61,220,261.63],
+    [110,130.81,164.81,196],
+    [123.47,146.83,185,220]
+  ];
+
+  chords[beat%4].forEach((freq,i)=>{
+    jazzNote(freq*2,2.7,.012,"triangle",i*.045);
+  });
+
+  // Gentle melodic phrases
+  const melody=[
+    293.66,349.23,392,349.23,
+    311.13,293.66,261.63,0
+  ];
+
+  if(melody[beat%8]) {
+    jazzNote(melody[beat%8],1.8,.012,"sine",.2);
+  }
+
+  if(beat%2===0) jazzBrush();
+
+  beat++;
+}
+
+// ========================================
+// INITIAL DISPLAY
+// ========================================
+
+document.getElementById("info").textContent =
+  `LEVEL ${String(unlockedLevel).padStart(2,"0")} | ${unlockedLevel<=3?"6 × 6":"8 × 8"}`;
+
+</script>
+</body>
+</html>
+
